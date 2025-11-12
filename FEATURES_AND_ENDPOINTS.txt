@@ -1,0 +1,435 @@
+
+                    FINHUB BACKEND 2 - FEATURES & ENDPOINTS
+                         AI + Insights Layer Reference
+
+BASE URL: http://localhost:5000/api
+
+                            USER MANAGEMENT
+
+1. USER REGISTRATION
+   Endpoint: POST /users/register
+   Description: Create a new user account
+   Request Body:
+   {
+     "email": "user@example.com",
+     "firstName": "John",
+     "lastName": "Doe"
+   }
+   Response: User object with _id, email, firstName, lastName, createdAt
+   Use Case: Initial user signup
+
+2. GET USER PROFILE
+   Endpoint: GET /users/:userId
+   Description: Retrieve user profile information
+   Parameters: userId (path parameter)
+   Response: User object with all profile data
+   Use Case: Display user information on dashboard
+
+3. UPDATE USER PROFILE
+   Endpoint: PUT /users/:userId
+   Description: Update user profile information
+   Request Body: Any user fields to update (email, firstName, lastName, etc.)
+   Response: Updated user object
+   Use Case: User profile editing
+
+                        TRANSACTION MANAGEMENT
+
+4. SEED MOCK TRANSACTIONS (Testing)
+   Endpoint: POST /test/seed-transactions/:userId
+   Description: Generate 10 mock transactions for testing (Nigerian categories)
+   Parameters: userId (path parameter)
+   Response: Array of 10 seeded transactions with categories
+   Use Case: Testing without real bank data
+   Categories: Food, Transport, Shopping, Utilities, Entertainment, Healthcare,
+              Savings, Fees, Overdraft
+
+5. GET ALL TRANSACTIONS
+   Endpoint: GET /analytics/transactions/:userId
+   Description: Retrieve all transactions for a user
+   Parameters: userId (path parameter)
+   Query Params: days (optional, default: 90) - analyze last N days
+   Response: Array of transactions with date, amount, type, category, merchant
+   Use Case: View transaction history
+
+6. GET SPENDING BY CATEGORY
+   Endpoint: GET /analytics/spending/:userId
+   Description: Get spending breakdown by category
+   Parameters: userId (path parameter)
+   Query Params: days (optional, default: 90)
+   Response: Object with category names as keys and spending amounts as values
+   Example Response:
+   {
+     "food": 15000,
+     "transport": 5000,
+     "shopping": 25000,
+     "utilities": 3000,
+     "entertainment": 8000,
+     "healthcare": 12000,
+     "savings": 50000,
+     "fees": 2000
+   }
+   Use Case: Visualize spending patterns by category
+
+                        CORE ANALYTICS & INSIGHTS
+
+7. GET FINANCIAL INSIGHTS
+   Endpoint: GET /analytics/insights/:userId
+   Description: Get comprehensive financial analysis including metrics, personality,
+                credit score, and emotional insights
+   Parameters: userId (path parameter)
+   Query Params: days (optional, default: 90)
+   Response: Object containing:
+     - totalIncome: Total credit transactions
+     - totalSpending: Total debit transactions
+     - savingsAmount: Income - Spending
+     - savingsRatio: Percentage of income saved
+     - spendingByCategory: Breakdown by category
+     - averageBalance: Mean balance across period
+     - minBalance: Lowest balance
+     - maxBalance: Highest balance
+     - moneyPersonality: Detected personality (Planner/Spender/Minimalist/Balancer)
+     - creditScore: 0-100 score based on financial behavior
+     - emotionalInsight: AI-generated insight in Nigerian English
+   Use Case: Dashboard overview of financial health
+
+                        ADVANCED AI FEATURES
+
+8. FINANCIAL HEALTH SCORE
+   Endpoint: GET /advanced/health-score/:userId
+   Description: Calculate comprehensive financial health score (0-100) with
+                actionable improvement steps
+   Parameters: userId (path parameter)
+   Query Params: days (optional, default: 90)
+   Response:
+   {
+     "healthScore": 100,
+     "scoreLevel": "Excellent",
+     "insights": "3 specific actionable steps",
+     "metrics": {
+       "savingsRatio": 78.18,
+       "consistencyScore": 50,
+       "averageBalance": 492200,
+       "overdrafts": 0,
+       "lateFees": 1
+     }
+   }
+   Score Levels:
+     - 80-100: Excellent
+     - 60-79: Good
+     - 40-59: Fair
+     - 0-39: Needs Work
+   Use Case: Show overall financial wellness on dashboard
+
+9. PREDICTIVE CASHFLOW WARNING
+   Endpoint: GET /advanced/cashflow-warning/:userId
+   Description: Predict if user will run low on funds in next 7 days
+   Parameters: userId (path parameter)
+   Query Params: days (optional, default: 90)
+   Response:
+   {
+     "riskLevel": "Low|Medium|High",
+     "predictedBalance": 482867,
+     "daysUntilLowBalance": null or number,
+     "upcomingBills": [
+       {
+         "merchant": "Power Company",
+         "amount": 3000,
+         "nextDueDate": "2025-11-15T00:00:00.000Z"
+       }
+     ],
+     "warning": "AI-generated warning message or null"
+   }
+   Risk Levels:
+     - Low: Predicted balance > 15% of monthly income
+     - Medium: Predicted balance 10-15% of monthly income
+     - High: Predicted balance < 10% of monthly income
+   Use Case: Alert user to potential cash shortages
+
+10. DYNAMIC SAVINGS SUGGESTION
+    Endpoint: GET /advanced/savings-suggestion/:userId
+    Description: Calculate realistic daily/weekly/monthly savings targets
+    Parameters: userId (path parameter)
+    Query Params: days (optional, default: 90)
+    Response:
+    {
+      "dailySavings": 7283,
+      "weeklySavings": 54625,
+      "monthlySavings": 218500,
+      "suggestion": "AI-generated savings motivation message",
+      "breakdown": {
+        "fixedExpenses": { "Power Company": 3000 },
+        "savingsTarget": 218500,
+        "remainingForFlexible": 328500
+      }
+    }
+    Algorithm:
+      - Identifies fixed expenses (rent, utilities, subscriptions)
+      - Calculates safe savings amount (50% of available after fixed expenses)
+      - Provides daily/weekly/monthly breakdown
+    Use Case: Help user set achievable savings goals
+
+11. SAVINGS GOAL GENERATOR
+    Endpoint: POST /advanced/savings-goal/:userId
+    Description: Create personalized savings goal with feasibility assessment
+    Parameters: userId (path parameter)
+    Query Params: days (optional, default: 90)
+    Request Body:
+    {
+      "targetAmount": 500000,
+      "targetDate": "2025-02-12T00:00:00.000Z"
+    }
+    Response:
+    {
+      "targetAmount": 500000,
+      "targetDate": "2025-02-12",
+      "daysRemaining": 92,
+      "dailyRequired": 5435,
+      "weeklyRequired": 38043,
+      "isAchievable": true,
+      "motivation": "AI-generated motivational message"
+    }
+    Use Case: Help user track progress toward specific financial goals
+
+12. EVENT SPENDING ANALYSIS (OWAMBE TRACKER)
+    Endpoint: GET /advanced/event-spending/:userId
+    Description: Analyze spending on events (parties, weddings, celebrations)
+    Parameters: userId (path parameter)
+    Response:
+    {
+      "eventSpending": [
+        {
+          "date": "2025-11-10T00:00:00.000Z",
+          "amount": 45000,
+          "transactionCount": 3,
+          "merchants": ["Venue XYZ", "Catering Co", "DJ Services"]
+        }
+      ],
+      "totalEventSpending": 45000,
+      "eventCount": 1,
+      "monthComparison": [
+        {
+          "month": "2025-10",
+          "eventSpending": 50000,
+          "totalSpending": 150000,
+          "eventPercentage": 33,
+          "eventCount": 2
+        }
+      ],
+      "insight": "AI-generated humorous insight about event spending"
+    }
+    Event Keywords: party, wedding, owambe, venue, catering, dj, nightclub, etc.
+    Use Case: Track and analyze party/celebration spending with humor
+
+13. EVENT SPENDING TRENDS
+    Endpoint: GET /advanced/event-trends/:userId
+    Description: Get month-over-month event spending trends
+    Parameters: userId (path parameter)
+    Response:
+    {
+      "trend": "Increasing|Decreasing|Stable",
+      "trendAmount": 5000,
+      "monthlyTrend": [
+        {
+          "month": "2025-10",
+          "eventSpending": 50000,
+          "totalSpending": 150000,
+          "eventPercentage": 33,
+          "eventCount": 2
+        }
+      ]
+    }
+    Use Case: Show if event spending is increasing or decreasing over time
+
+14. COMPREHENSIVE FULL REPORT
+    Endpoint: GET /advanced/full-report/:userId
+    Description: Get all AI insights in one comprehensive report
+    Parameters: userId (path parameter)
+    Query Params: days (optional, default: 90)
+    Response: Combined object containing:
+      - healthScore: Financial health score + insights
+      - cashflow: Cashflow prediction + risk level
+      - savings: Savings suggestion + breakdown
+      - events: Event spending analysis + insight
+      - summary: Income, spending, savings ratio, average balance
+    Use Case: Dashboard overview with all AI-powered insights
+
+                        MONO API INTEGRATION
+
+15. CONNECT MONO ACCOUNT
+    Endpoint: POST /mono/connect
+    Description: Initiate Mono OAuth flow to connect bank account
+    Request Body:
+    {
+      "userId": "user_id",
+      "code": "mono_auth_code"
+    }
+    Response: Mono account connection status
+    Use Case: Link user's bank account to FinHub
+
+16. GET CONNECTED ACCOUNTS
+    Endpoint: GET /mono/accounts/:userId
+    Description: Retrieve all connected bank accounts for user
+    Parameters: userId (path parameter)
+    Response: Array of connected accounts with account details
+    Use Case: Show linked accounts on dashboard
+
+17. GET ACCOUNT BALANCE
+    Endpoint: GET /mono/balance/:userId/:accountId
+    Description: Get current balance for a specific account
+    Parameters: userId, accountId (path parameters)
+    Response: Account balance and currency
+    Use Case: Display real-time account balance
+
+18. SYNC TRANSACTIONS
+    Endpoint: POST /mono/sync/:userId
+    Description: Fetch latest transactions from connected Mono account
+    Parameters: userId (path parameter)
+    Response: Synced transactions count and status
+    Use Case: Update transaction data from bank
+
+                        HEALTH CHECK
+
+19. HEALTH CHECK
+    Endpoint: GET /health
+    Description: Check if API is running
+    Response: { "status": "ok", "timestamp": "ISO timestamp" }
+    Use Case: Verify API availability
+
+                        DATA FLOW SUMMARY
+
+BASIC FLOW:
+1. User registers → POST /users/register
+2. Seed mock data → POST /test/seed-transactions/:userId
+3. Get insights → GET /analytics/insights/:userId
+4. View spending → GET /analytics/spending/:userId
+
+ADVANCED FLOW:
+1. Get health score → GET /advanced/health-score/:userId
+2. Check cashflow → GET /advanced/cashflow-warning/:userId
+3. Get savings suggestion → GET /advanced/savings-suggestion/:userId
+4. Create savings goal → POST /advanced/savings-goal/:userId
+5. Analyze events → GET /advanced/event-spending/:userId
+6. Get full report → GET /advanced/full-report/:userId
+
+REAL BANK INTEGRATION:
+1. Connect account → POST /mono/connect
+2. Get accounts → GET /mono/accounts/:userId
+3. Get balance → GET /mono/balance/:userId/:accountId
+4. Sync transactions → POST /mono/sync/:userId
+5. Get insights → GET /analytics/insights/:userId (now with real data)
+
+                        RESPONSE CODES
+
+200 OK - Request successful
+201 Created - Resource created successfully
+400 Bad Request - Invalid request parameters
+404 Not Found - Resource not found
+500 Internal Server Error - Server error
+
+                        AUTHENTICATION (PLANNED)
+
+Future endpoints will include:
+- JWT token authentication
+- OTP verification
+- Multi-factor authentication (MFA)
+- Rate limiting
+- Request validation
+
+                        TESTING COMMANDS
+
+# Register user
+curl -X POST http://localhost:5000/api/users/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","firstName":"John","lastName":"Doe"}'
+
+# Seed transactions
+curl -X POST http://localhost:5000/api/test/seed-transactions/USER_ID
+
+# Get insights
+curl http://localhost:5000/api/analytics/insights/USER_ID
+
+# Get health score
+curl http://localhost:5000/api/advanced/health-score/USER_ID
+
+# Get full report
+curl http://localhost:5000/api/advanced/full-report/USER_ID
+
+# Create savings goal
+curl -X POST http://localhost:5000/api/advanced/savings-goal/USER_ID \
+  -H "Content-Type: application/json" \
+  -d '{"targetAmount":500000,"targetDate":"2025-02-12"}'
+
+                        FEATURE CATEGORIES
+
+CORE FEATURES (No AI):
+- User registration & profile management
+- Transaction management & categorization
+- Account aggregation (Mono API)
+- Spending breakdown by category
+
+AI-POWERED FEATURES:
+- Money personality detection (Planner/Spender/Minimalist/Balancer)
+- Credit score calculation (0-100)
+- Emotional insights (Nigerian English)
+- Financial health score (0-100)
+- Predictive cashflow warning
+- Dynamic savings suggestion
+- Savings goal generation
+- Event spending analysis (Owambe tracker)
+
+PLANNED FEATURES:
+- JWT authentication
+- OTP verification
+- Multi-factor authentication
+- Customizable alerts
+- Bill payment reminders
+- Real-time notifications
+- PDF statement generation
+- CSV export
+- Spending trends & anomaly detection
+
+                        SCALE & RANGES
+
+Financial Health Score: 0-100
+  - 80-100: Excellent
+  - 60-79: Good
+  - 40-59: Fair
+  - 0-39: Needs Work
+
+Credit Score: 0-100
+  - 80-100: Excellent
+  - 65-79: Good
+  - 50-64: Fair
+  - 35-49: Poor
+  - 0-34: Very Poor
+
+Consistency Score: 0-100
+  - Based on deposit regularity
+  - 100 = perfectly regular deposits
+  - 0 = highly irregular deposits
+
+Savings Ratio: 0-100%
+  - % of income saved
+  - Target: 20%+
+
+Cashflow Risk Levels:
+  - Low: Predicted balance > 15% of monthly income
+  - Medium: Predicted balance 10-15% of monthly income
+  - High: Predicted balance < 10% of monthly income
+
+Money Personalities:
+  - Planner 🎯: High savings, low overdrafts, consistent
+  - Spender 💫: Low savings, high entertainment/shopping
+  - Minimalist 🌱: High savings, low spending, consistent
+  - Balancer ⚖️: Balanced approach (default)
+
+                        CURRENCY
+
+All amounts in Nigerian Naira (₦)
+Example: 500000 = ₦500,000
+
+                        LAST UPDATED
+
+November 12, 2025
+Backend 2 (AI + Insights Layer) - COMPLETE & TESTED
+
